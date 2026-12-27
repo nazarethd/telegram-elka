@@ -158,7 +158,7 @@ export function createScene(canvas) {
 
   // ---------- кадр ----------
   const post = createPost(renderer, scene, camera, snow);
-  const sizePoints = () => { const { y } = post.resize(); for (const m of [halo, medal.userData.halo, snow]) m.material.uniforms.uH.value = y; };
+  const sizePoints = (shot) => { const { y } = post.resize(shot); for (const m of [halo, medal.userData.halo, snow]) m.material.uniforms.uH.value = y; };
   function resize() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, S.edges.quality));
     renderer.setSize(innerWidth, innerHeight, false);
@@ -197,7 +197,8 @@ export function createScene(canvas) {
   apply();
   if (editing()) openPanel(apply, (take) => { if (take) Object.assign(S.camera, { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2) }); else placeCamera(); });
 
-  const start = performance.now(), SUN = new THREE.Vector3(0, TOP + 1.05, 0);
+  let start = performance.now();
+  const SUN = new THREE.Vector3(0, TOP + 1.05, 0);
   let still = false;
   function render(now = performance.now()) {
     const t = (now - start) / 1000, s = (now - shownAt) / 1000;
@@ -219,20 +220,22 @@ export function createScene(canvas) {
     if (!still) renderer.shadowMap.needsUpdate = true;
     controls.update();
     backdrop.userData.update(camera);
-    SUN.y = TOP + 1.1 * S.top.size;
-    post.render(SUN, 0.96 * S.top.size, medal.visible ? 1 + burst : 0.8);
+    SUN.y = TOP - 0.02 + (medal.visible ? MY : 0.33) * S.top.size; // блик исходит из того, что сейчас на макушке
+    post.render(SUN, (medal.visible ? 0.96 : 0.42) * S.top.size, medal.visible ? 1 + burst : 0.8);
   }
-  renderer.setAnimationLoop(() => render());
-  // Снимок текущего ракурса в повышенном разрешении, без кнопок и полей
-  function snapshot() {
-    const old = renderer.getPixelRatio(), long = Math.max(innerWidth, innerHeight), max = Math.min(4096, renderer.capabilities.maxTextureSize);
-    renderer.setPixelRatio(Math.min(max / long, Math.max(old, 2880 / long)));
-    renderer.setSize(innerWidth, innerHeight, false);
-    sizePoints(); render();
-    const c = document.createElement("canvas"); c.width = canvas.width; c.height = canvas.height;
-    c.getContext("2d").drawImage(canvas, 0, 0);
-    resize(); render();
-    return new Promise((ok) => c.toBlob(ok, "image/png"));
+  // Шейдеры собираются в фоне, пока крутится экран загрузки; потом сцена оживает
+  const ready = post.compile().catch(() => {}).then(() => { start = performance.now(); render(); renderer.setAnimationLoop(() => render()); });
+  // Квадратный снимок текущего ракурса, 2880×2880, без кнопок и полей
+  async function snapshot(side = Math.min(2880, renderer.capabilities.maxTextureSize)) {
+    renderer.setAnimationLoop(null);
+    try {
+      renderer.setPixelRatio(1); renderer.setSize(side, side, false);
+      camera.aspect = 1; camera.updateProjectionMatrix();
+      sizePoints(true); render();
+      const c = document.createElement("canvas"); c.width = c.height = side;
+      c.getContext("2d").drawImage(canvas, 0, 0);
+      return await new Promise((ok, no) => c.toBlob((x) => (x ? ok(x) : no(new Error("snapshot"))), "image/png"));
+    } finally { resize(); render(); renderer.setAnimationLoop(() => render()); }
   }
-  return { setChannel, getView, setView, snapshot, render, renderer, camera, controls, cards };
+  return { ready, setChannel, getView, setView, snapshot, render, renderer, camera, controls, cards };
 }

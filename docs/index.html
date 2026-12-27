@@ -1,33 +1,37 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ёлка из постов Telegram</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/onest@5/index.css">
+<title>Telegram Christmas Tree</title>
+<link rel="preload" as="image" href="loading.jpg">
+<link rel="stylesheet" href="loader.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/luckiest-guy@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/caveat@5/600.css">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #120d30; }
-  body { font: 16px/1.4 "Onest Variable", system-ui, sans-serif; color: #12262f; }
+  body, input, button { font-family: "Luckiest Guy", "Arial Black", sans-serif; }
   #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   #scene:active { cursor: grabbing; }
-  .panel { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(480px, calc(100% - 32px)); }
-  form { display: flex; gap: 6px; padding: 6px; background: #fbfaf6; border-radius: 14px; box-shadow: 0 6px 24px rgb(18 38 47 / .25); }
-  input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: none; font: inherit; color: inherit; }
-  input::placeholder { color: #5d707a; }
-  button { height: 44px; padding: 0 18px; border: 0; border-radius: 9px; background: #14493a; color: #fff; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
-  button:hover { background: #0e382c; }
-  button:disabled { opacity: .55; cursor: default; }
-  :focus-visible { outline: 2px solid #14493a; outline-offset: 2px; }
-  .tools { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; display: flex; gap: 8px; }
-  .tools button { background: #fbfaf6; color: #12262f; box-shadow: 0 6px 24px rgb(18 38 47 / .25); }
-  .tools button:hover { background: #fff; }
-  .tools button:focus-visible { outline-color: #fff; }
-  @media (max-width: 480px) { .tools { left: 12px; right: 12px; justify-content: flex-end; } .tools button { flex: 0 1 auto; padding: 0 12px; font-size: 14px; } }
-  #status { user-select: text; overflow-wrap: anywhere; width: fit-content; max-width: 100%; margin: 0 auto 10px; padding: 8px 14px; border-radius: 10px; background: #fbfaf6; font-size: 15px; text-align: center; }
-  #status:empty { display: none; }
-  #status.error { color: #a3271b; }
+  .panel { position: fixed; left: 0; right: 0; bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 0 16px; pointer-events: none; }
+  .panel > * { pointer-events: auto; }
+  form { display: flex; justify-content: center; gap: 18px 14px; }
+  form svg { position: relative; display: block; overflow: visible; }
+  .field, .plank { position: relative; flex: none; filter: drop-shadow(0 5px 7px rgb(25 8 45 / .42)); }
+  .field input { position: absolute; left: 24px; top: 15px; width: calc(100% - 48px); height: 36px; padding: 5px 18px 0; border: 0; border-radius: 7px; background: none; font-size: 22px; line-height: 1; color: #5b2f16; }
+  .field input::placeholder { color: #a07c50; opacity: 1; }
+  .field input:focus-visible { outline: 3px solid #ffc94a; outline-offset: 0; }
+  .plank { padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; transition: transform .14s ease, filter .14s ease; }
+  .plank:hover { transform: translateY(-3px) rotate(-.6deg); filter: brightness(1.1) drop-shadow(0 8px 9px rgb(25 8 45 / .45)); }
+  .plank:active { transform: translateY(3px); filter: brightness(.94) drop-shadow(0 2px 3px rgb(25 8 45 / .5)); }
+  .plank:disabled { transform: none; filter: saturate(.35) brightness(.82) drop-shadow(0 5px 7px rgb(25 8 45 / .42)); cursor: default; }
+  .plank:focus-visible { outline: 3px solid #ffc94a; outline-offset: 7px; }
+  [hidden] { display: none !important; }
+  #status, #loader p { --edge: #5b2f16; margin: 0; max-width: min(720px, 100%); padding: 11px 22px 7px; background: #fbeccb; box-shadow: inset 0 4px #e3c795, 0 -4px var(--edge), 0 4px var(--edge), -4px 0 var(--edge), 4px 0 var(--edge), 0 8px var(--edge), 0 14px 12px rgb(25 8 45 / .35); color: #5b2f16; font-size: 18px; line-height: 1.25; text-align: center; user-select: text; overflow-wrap: anywhere; }
+  #status:empty, #loader p:empty { display: none; }
+  #status.error { --edge: #560b14; color: #a51f27; }
+  @media (prefers-reduced-motion: reduce) { .plank { transition: none; } .plank:hover { transform: none; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -37,18 +41,18 @@
 </script>
 </head>
 <body>
-<canvas id="scene" aria-label="3D-ёлка с постами канала"></canvas>
-<div class="tools">
-  <button id="share" type="button" hidden>Скопировать ссылку</button>
-  <button id="save" type="button">Сохранить картинку</button>
-</div>
+<canvas id="scene" aria-label="3D Christmas tree decorated with channel posts"></canvas>
 <div class="panel">
   <p id="status" role="status"></p>
   <form id="form">
-    <input id="channel" aria-label="Ссылка на канал" placeholder="t.me/канал" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-    <button id="go">Нарядить ёлку</button>
+    <div class="field" data-width="360"><input id="channel" aria-label="Channel link" placeholder="t.me/channel" autocomplete="off" autocapitalize="off" spellcheck="false" required></div>
+    <button class="plank" id="go" aria-label="Decorate" data-paint="red" data-icon="star" data-width="204"></button>
+    <button class="plank" id="share" type="button" aria-label="Copy link" data-paint="green" data-icon="link" data-width="206" hidden></button>
+    <button class="plank" id="save" type="button" aria-label="Save image" data-paint="blue" data-icon="camera" data-width="222" hidden></button>
   </form>
 </div>
+<div id="loader" role="status" aria-label="Loading"><div class="ring"></div></div>
+<script type="module" src="loader.js"></script>
 <script type="module" src="main.js"></script>
 </body>
 </html>

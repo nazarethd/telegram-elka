@@ -15,6 +15,7 @@ export function createPost(renderer, scene, camera, snow) {
   const soft = new THREE.WebGLRenderTarget(1, 1, { ...opt, depthBuffer: false }), cut = new THREE.WebGLRenderTarget(1, 1, { ...opt, depthBuffer: false });
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 1, 1, 1);
   const res = new THREE.Vector2(1, 1);
+  let bloomH = 1;
 
   const lens = quad({ tColor: v(rt.texture), tDepth: v(rt.depthTexture), uRes: v(res), uNear: v(0), uFar: v(1), uFocus: v(30), uBlur: v(new THREE.Vector3()) },
     `varying vec2 vUv; uniform sampler2D tColor, tDepth; uniform vec2 uRes; uniform vec3 uBlur; uniform float uNear, uFar, uFocus;
@@ -65,10 +66,13 @@ export function createPost(renderer, scene, camera, snow) {
 
   const ndc = new THREE.Vector3(), L = lens.material.uniforms, E = edges.material.uniforms, F = final.material.uniforms;
   return {
-    resize() {
+    compile() { renderer.setRenderTarget(rt); const p = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); return p; },
+    // для снимка bloom считается в том же размере, что и на экране, иначе на большой картинке он становится у́же
+    resize(shot) {
       renderer.getDrawingBufferSize(res);
+      if (!shot) bloomH = res.y;
       for (const t of [rt, soft, cut]) t.setSize(res.x, res.y);
-      bloom.setSize(Math.ceil(res.x / 2), Math.ceil(res.y / 2));
+      bloom.setSize(Math.ceil((bloomH * res.x) / res.y / 2), Math.ceil(bloomH / 2));
       return res;
     },
     render(sun, sunRadius, power) {

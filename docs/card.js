@@ -5,7 +5,7 @@ const IN = 14;
 const BX = PAD + IN, BW = W - 2 * PAD - 2 * IN;      // пузырь поста
 const TX = 24, MAX_LINES = 13, LINE = 36;
 const FONT = '-apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
-const MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const load = (u) => new Promise((ok) => {
   if (!u) return ok(null);
