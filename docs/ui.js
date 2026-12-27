@@ -1,4 +1,6 @@
 // Деревянный интерфейс: доски со снегом рисуются в SVG под каждую кнопку.
+import { pixelate } from "./pixel.js";
+
 let seed = 1;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), R = (a, b) => a + (b - a) * rnd();
 let uid = 0;
@@ -47,26 +49,8 @@ const svg = (w, body) => `<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}
 
 // Рисунок доски превращается в пиксельную текстуру с лёгким дизерингом, под стиль сцены.
 // Надписи и иконки кладутся поверх в полном разрешении, чтобы их было легко читать.
-const PX = 2, PADDING = 24, LEVELS = 15, BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function texture(el, w, body) {
-  const W = w + PADDING * 2, HH = H + PADDING * 2, c = document.createElement("canvas"), img = new Image();
-  c.width = W / PX; c.height = HH / PX; c.setAttribute("aria-hidden", "true");
-  c.style.cssText = `position:absolute;left:${-PADDING}px;top:${-PADDING}px;width:${W}px;height:${HH}px;image-rendering:pixelated;pointer-events:none`;
-  el.prepend(c);
-  img.onload = () => {
-    const g = c.getContext("2d", { willReadFrequently: true });
-    g.drawImage(img, 0, 0, c.width, c.height);
-    const d = g.getImageData(0, 0, c.width, c.height), p = d.data, k = 255 / (LEVELS - 1);
-    for (let i = 0; i < p.length; i += 4) {
-      if (p[i + 3] < 128) { p[i + 3] = 0; continue; }
-      const n = i / 4, x = n % c.width, y = (n / c.width) | 0, t = ((BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16 - 0.5) * 0.9;
-      for (let q = 0; q < 3; q++) p[i + q] = Math.round(p[i + q] / k + t) * k;
-      p[i + 3] = 255;
-    }
-    g.putImageData(d, 0, 0);
-  };
-  img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HH}" viewBox="${-PADDING} ${-PADDING} ${W} ${HH}">${body}</svg>`);
-}
+const PADDING = 24;
+const texture = (el, w, body) => el.prepend(pixelate(body, [-PADDING, -PADDING, w + PADDING * 2, H + PADDING * 2]));
 
 function button(el) {
   const { paint, icon: name, width } = el.dataset, w = +width, d = PAINT[paint][2];

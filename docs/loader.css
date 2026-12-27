@@ -2,10 +2,7 @@
 #loader::before { content: ""; position: absolute; inset: -40px; background: url(loading.jpg) center / cover; filter: blur(8px); }
 #loader::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgb(18 8 40 / .55), rgb(18 8 40 / .12) 45%, rgb(18 8 40 / .4)); }
 #loader.done { opacity: 0; visibility: hidden; }
-#loader .ring { position: relative; z-index: 1; width: 260px; height: 260px; }
+#loader .ring { position: relative; z-index: 1; width: 320px; height: 320px; }
 #loader p { position: relative; z-index: 1; }
-#loader svg, #loader .lit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #loader .lit { opacity: .06; will-change: opacity; }
-@keyframes lit { 0%, 100% { opacity: .06; } 12% { opacity: 1; } 34% { opacity: .85; } 66% { opacity: .1; } }
-@keyframes blink { 0%, 48%, 100% { opacity: .05; } 6% { opacity: 1; } 14% { opacity: .22; } 20% { opacity: 1; } 32% { opacity: .75; } 70% { opacity: .05; } 78% { opacity: .55; } 88% { opacity: .05; } }
-@keyframes glow { 0%, 100% { opacity: .3; } 38% { opacity: 1; } 58% { opacity: .92; } 82% { opacity: .05; } }
+@keyframes lit { 0%, 100% { opacity: .04; } 8% { opacity: 1; } 26% { opacity: .9; } 68% { opacity: .1; } }

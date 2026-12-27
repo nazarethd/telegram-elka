@@ -1,5 +1,5 @@
-import { YEAR, MAX_POSTS } from "./config.js";
-import { channelName, loadPosts, loadYear, pickBest } from "./telegram.js";
+import { YEAR } from "./config.js";
+import { channelName, loadPosts, loadYear, pickPosts } from "./telegram.js";
 import { drawCard, drawAvatar } from "./card.js";
 import { encode, decode } from "./link.js";
 import { buildUI, flash } from "./ui.js";
@@ -10,9 +10,8 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const ERRORS = {
   no_preview: "Can't open this channel. Check the link: the channel must be public with web preview on.",
   empty: "This channel has no posts.",
-  too_big: `This channel is too big: over ${MAX_POSTS} posts in ${YEAR}.`,
   no_posts: `This channel has no posts from ${YEAR}.`,
-  no_reactions: `No reactions on this channel's ${YEAR} posts.`,
+  no_reactions: `No reactions or photos in this channel's ${YEAR} posts.`,
   link: "The posts from this link are gone. Decorate a new tree.",
   network: "Couldn't read the channel. Try again in a minute.",
 };
@@ -26,7 +25,7 @@ window.__tree = scene;
 scene.ready.then(() => $("loader").classList.add("done"), (err) => { console.error(err); loaderMessage("The tree couldn't start. Reload the page or try another browser."); });
 
 // Готовый результат час хранится в браузере, чтобы повторное открытие не тратило запросы
-const key = (c) => `tree:${YEAR}:${c.toLowerCase()}`;
+const key = (c) => `tree2:${YEAR}:${c.toLowerCase()}`;
 function readSaved(c) {
   try { const s = JSON.parse(localStorage.getItem(key(c))); return s && Date.now() - s.at < 36e5 ? s.data : null; } catch { return null; }
 }
@@ -65,9 +64,9 @@ $("form").addEventListener("submit", (e) => {
     let data = readSaved(channel);
     if (!data) {
       status("Opening the channel…");
-      const all = await loadYear(channel, (n, m) => status(`${n} posts read, back to ${MONTHS[m]}`));
+      const all = await loadYear(channel, (n, oldest) => status(oldest ? `${n} posts read, back to ${MONTHS[new Date(oldest.date).getMonth()]}` : `Big channel! Picking from ${n} posts so far`));
       if (!all.posts.length) throw new Error("no_posts");
-      const best = pickBest(all.posts);
+      const best = pickPosts(all.posts);
       if (!best.length) throw new Error("no_reactions");
       data = { title: all.title, avatar: all.avatar, best };
       save(channel, data);
