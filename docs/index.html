@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ёлка из постов Telegram</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/onest@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/caveat@5/600.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #6f93a8; }
+  body { font: 16px/1.4 "Onest Variable", system-ui, sans-serif; color: #12262f; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #scene:active { cursor: grabbing; }
+  .panel { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(480px, calc(100% - 32px)); }
+  form { display: flex; gap: 6px; padding: 6px; background: #fbfaf6; border-radius: 14px; box-shadow: 0 6px 24px rgb(18 38 47 / .25); }
+  input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: none; font: inherit; color: inherit; }
+  input::placeholder { color: #5d707a; }
+  button { height: 44px; padding: 0 18px; border: 0; border-radius: 9px; background: #14493a; color: #fff; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  button:hover { background: #0e382c; }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 2px solid #14493a; outline-offset: 2px; }
+  #status { width: fit-content; max-width: 100%; margin: 0 auto 10px; padding: 8px 14px; border-radius: 10px; background: #fbfaf6; font-size: 15px; text-align: center; }
+  #status:empty { display: none; }
+  #status.error { color: #a3271b; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="scene" aria-label="3D-ёлка с постами канала"></canvas>
+<div class="panel">
+  <p id="status" role="status"></p>
+  <form id="form">
+    <input id="channel" aria-label="Ссылка на канал" placeholder="t.me/канал" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    <button id="go">Нарядить ёлку</button>
+  </form>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
