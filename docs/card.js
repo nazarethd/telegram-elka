@@ -1,6 +1,7 @@
 import { imageUrl } from "./telegram.js";
 
-const W = 720, PAD = 40, FOOT = 116, IN = 14;       // поляроид
+export const W = 720, PAD = 58, FOOT = 172;          // рамка: ширина, поля, низ под подпись
+const IN = 14;
 const BX = PAD + IN, BW = W - 2 * PAD - 2 * IN;      // пузырь поста
 const TX = 24, MAX_LINES = 13, LINE = 36;
 const FONT = '-apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
@@ -68,7 +69,7 @@ export async function drawCard(post, channel) {
     Promise.all(post.reactions.map((r) => load(r.image))),
   ]);
   const c = document.createElement("canvas"), g = c.getContext("2d");
-  c.width = W;
+  c.width = W - 2 * PAD;
 
   g.font = `27px ${FONT}`;
   const lines = post.text ? wrap(g, post.text, BW - 2 * TX) : [];
@@ -85,11 +86,11 @@ export async function drawCard(post, channel) {
   const HEAD = 84, textH = lines.length ? lines.length * LINE + 18 : 0, chipsH = chips.length ? cy + 46 + 8 : 0;
   const bubbleH = HEAD + media.h + (media.h ? 14 : 0) + textH + chipsH + 44;
   const H = PAD + IN + bubbleH + IN + FOOT;
-  c.height = H;
+  c.height = H - PAD - FOOT;
+  g.translate(-PAD, -PAD); // полотно только с постом, рамку вокруг собирает frames.js
   g.textBaseline = "alphabetic";
 
-  g.fillStyle = "#fbfaf6"; g.fillRect(0, 0, W, H);
-  g.fillStyle = "#a9c5a0"; g.fillRect(PAD, PAD, W - 2 * PAD, H - PAD - FOOT);
+  g.fillStyle = "#efe6d2"; g.fillRect(PAD, PAD, W - 2 * PAD, H - PAD - FOOT);
   const by = PAD + IN;
   g.save();
   g.beginPath(); g.roundRect(BX, by, BW, bubbleH, 22); g.clip();
@@ -144,7 +145,20 @@ export async function drawCard(post, channel) {
   }
   g.restore();
 
-  g.textAlign = "center"; g.fillStyle = "#2b3a44"; g.font = "600 66px Caveat, cursive";
-  g.fillText(MONTHS[d.getMonth()], W / 2, H - 36);
+  return { post: c, H, month: MONTHS[d.getMonth()] };
+}
+
+const LOGO = "telegram.svg";
+const loadLogo = () => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = LOGO; });
+
+// Аватарка для макушки; если у канала её нет, логотип Telegram на фирменном синем
+export async function drawAvatar(channel) {
+  const img = await load(channel.avatar), S = 640, c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = c.height = S;
+  if (img) { cover(g, img, 0, 0, S, S); return c; }
+  const logo = await loadLogo();
+  if (logo) { g.drawImage(logo, -10, -10, S + 20, S + 20); g.globalCompositeOperation = "source-in"; }
+  g.fillStyle = "#26a5e4"; g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = "destination-over"; g.fillStyle = "#fff"; g.fillRect(0, 0, S, S);
   return c;
 }

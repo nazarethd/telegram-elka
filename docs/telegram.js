@@ -116,17 +116,28 @@ export async function loadYear(channel, onProgress) {
   return { channel, title: first.title || channel, avatar: first.avatar, posts: [...seen.values()] };
 }
 
-// Лучший пост каждого месяца; первым идёт абсолютный победитель, остальные по порядку месяцев.
+// Лучший пост каждого месяца, по порядку месяцев
 export function pickBest(posts) {
   const best = [];
   for (const p of posts) {
     if (!p.total) continue;
     const m = new Date(p.date).getMonth();
-    const b = best[m];
-    if (!b || p.total > b.total) best[m] = p;
+    if (!best[m] || p.total > best[m].total) best[m] = p;
   }
-  const list = best.filter(Boolean);
-  if (!list.length) return [];
-  const top = list.reduce((a, p) => (p.total > a.total ? p : a));
-  return [top, ...list.filter((p) => p !== top)];
+  return best.filter(Boolean);
+}
+
+// Посты по номерам из ссылки: по одному запросу на пост. Удалённые посты пропускаются.
+export async function loadPosts(channel, ids) {
+  let info = null;
+  const found = await Promise.all(ids.map(async (id) => {
+    // запас в 11 номеров, чтобы альбом (до 10 фото) попал на страницу целиком
+    const page = await getPage(channel, id + 11);
+    if (page.title && !info) info = page;
+    // самые свежие посты дополнительно ищем на первой странице канала
+    return page.posts.find((p) => p.id === id) || (await getPage(channel)).posts.find((p) => p.id === id);
+  }));
+  const best = found.filter((p) => p && !p.service);
+  if (!best.length) throw new Error("link");
+  return { title: info?.title || channel, avatar: info?.avatar, best };
 }

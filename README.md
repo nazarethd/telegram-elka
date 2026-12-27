@@ -20,3 +20,7 @@
 1. В папке `worker`: `npx wrangler login`, затем `npx wrangler deploy`. Команда напечатает адрес вида `https://telegram-tree.<имя>.workers.dev`.
 2. Вписать этот адрес в `docs/config.js`.
 3. Залить проект в публичный репозиторий GitHub, затем Settings → Pages → ветка `main`, папка `/docs`.
+
+## Настройки картинки
+
+Добавь `?edit` к адресу сайта, откроется панель. Готовый файл `elka-settings.json` переносится в `DEFAULTS` в `docs/settings.js`.
