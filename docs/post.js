@@ -66,7 +66,14 @@ export function createPost(renderer, scene, camera, snow) {
 
   const ndc = new THREE.Vector3(), L = lens.material.uniforms, E = edges.material.uniforms, F = final.material.uniforms;
   return {
-    compile() { renderer.setRenderTarget(rt); const p = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); return p; },
+    // Ждём шейдеры, но не дольше 4 секунд: браузеры с защитой от слежки (Brave) могут не сообщать об их готовности
+    async compile() {
+      renderer.setRenderTarget(rt); renderer.compile(scene, camera); renderer.setRenderTarget(null);
+      for (const until = performance.now() + 4000; performance.now() < until; await new Promise((ok) => setTimeout(ok, 50))) {
+        const states = renderer.info.programs.map((p) => p.isReady());
+        if (states.some((s) => typeof s !== "boolean") || states.every(Boolean)) return;
+      }
+    },
     // для снимка bloom считается в том же размере, что и на экране, иначе на большой картинке он становится у́же
     resize(shot) {
       renderer.getDrawingBufferSize(res);

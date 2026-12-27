@@ -18,11 +18,12 @@ const ERRORS = {
 };
 buildUI();
 
+const loaderMessage = (text) => { $("loader").querySelector("p").textContent = text; };
 let scene;
 try { scene = createScene($("scene")); }
-catch (err) { $("loader").insertAdjacentHTML("beforeend", "<p>This page needs WebGL. Try another browser or turn on hardware acceleration.</p>"); throw err; }
+catch (err) { loaderMessage("This page needs WebGL. Try another browser or turn on hardware acceleration."); throw err; }
 window.__tree = scene;
-scene.ready.then(() => $("loader").classList.add("done"));
+scene.ready.then(() => $("loader").classList.add("done"), (err) => { console.error(err); loaderMessage("The tree couldn't start. Reload the page or try another browser."); });
 
 // Готовый результат час хранится в браузере, чтобы повторное открытие не тратило запросы
 const key = (c) => `tree:${YEAR}:${c.toLowerCase()}`;

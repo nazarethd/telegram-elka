@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Telegram Christmas Tree</title>
 <link rel="preload" as="image" href="loading.jpg">
-<link rel="stylesheet" href="loader.css">
+<link rel="stylesheet" href="loader.css?v=5">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/luckiest-guy@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/caveat@5/600.css">
 <style>
@@ -33,10 +33,23 @@
   #status.error { --edge: #560b14; color: #a51f27; }
   @media (prefers-reduced-motion: reduce) { .plank { transition: none; } .plank:hover { transform: none; } }
 </style>
+<!-- Номер версии (?v=) поднимать при каждой публикации, чтобы браузер не смешивал старые и новые файлы -->
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+  "./card.js": "./card.js?v=5",
+  "./config.js": "./config.js?v=5",
+  "./frames.js": "./frames.js?v=5",
+  "./ids.js": "./ids.js?v=5",
+  "./link.js": "./link.js?v=5",
+  "./post.js": "./post.js?v=5",
+  "./scene.js": "./scene.js?v=5",
+  "./settings.js": "./settings.js?v=5",
+  "./telegram.js": "./telegram.js?v=5",
+  "./tree.js": "./tree.js?v=5",
+  "./ui.js": "./ui.js?v=5",
+  "./world.js": "./world.js?v=5"
 } }
 </script>
 </head>
@@ -51,8 +64,8 @@
     <button class="plank" id="save" type="button" aria-label="Save image" data-paint="blue" data-icon="camera" data-width="222" hidden></button>
   </form>
 </div>
-<div id="loader" role="status" aria-label="Loading"><div class="ring"></div></div>
-<script type="module" src="loader.js"></script>
-<script type="module" src="main.js"></script>
+<div id="loader" role="status" aria-label="Loading"><div class="ring"></div><p></p></div>
+<script type="module" src="loader.js?v=5"></script>
+<script type="module" src="main.js?v=5"></script>
 </body>
 </html>

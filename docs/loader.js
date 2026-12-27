@@ -27,3 +27,9 @@ bulbs.forEach(({ x, y, turn, size, c: [c, l] }, i) => {
     <g transform="${t}"><circle cy="-10" r="44" fill="url(#h${i})"/><path d="${shape}" fill="url(#b${i})"/>${shine(1)}</g>`) + `</div>`;
 });
 root.querySelector(".ring").innerHTML = html;
+
+// Если сцена так и не запустилась (например, блокировщик не пустил библиотеку), не крутим загрузку молча
+setTimeout(() => {
+  const p = root.querySelector("p");
+  if (!root.classList.contains("done") && !p.textContent) p.textContent = "This is taking too long. Reload the page or turn off your ad blocker for this site.";
+}, 20000);
